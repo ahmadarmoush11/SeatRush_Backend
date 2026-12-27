@@ -1,8 +1,15 @@
-from fastapi import FastAPI
+from typing import Annotated
+
+from fastapi import Depends, FastAPI
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.database import get_db
 
 app = FastAPI(title="SeatRush API")
 
 
 @app.get("/health")
-async def health():
-    return {"status": "ok"}
+async def health(db: Annotated[AsyncSession, Depends(get_db)]):
+    await db.execute(text("SELECT 1"))
+    return {"status": "ok", "database": "ok"}
