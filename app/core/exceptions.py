@@ -9,6 +9,18 @@ class AppException(Exception):
     message = "Something is wrong with this request"
 
 
+class UnauthorizedException(AppException):
+    status_code = status.HTTP_401_UNAUTHORIZED
+    code = "unauthorized"
+    message = "You need to log in"
+
+
+class ForbiddenException(AppException):
+    status_code = status.HTTP_403_FORBIDDEN
+    code = "forbidden"
+    message = "You are not allowed to do this"
+
+
 class NotFoundException(AppException):
     status_code = status.HTTP_404_NOT_FOUND
     code = "not_found"
