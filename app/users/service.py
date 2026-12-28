@@ -1,8 +1,5 @@
-from sqlalchemy.exc import IntegrityError
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.core.security import hash_password
-from app.users.exceptions import EmailAlreadyExists, PhoneNumberAlreadyExists
+from app.core.unit_of_work import UnitOfWork
 from app.users.models import User
 from app.users.repository import UserRepository
 from app.users.schemas import UserCreate
@@ -10,8 +7,8 @@ from app.users.schemas import UserCreate
 
 class UserService:
 
-    def __init__(self, db: AsyncSession, users: UserRepository):
-        self.db = db
+    def __init__(self, uow: UnitOfWork, users: UserRepository):
+        self.uow = uow
         self.users = users
 
     async def sign_up(self, data: UserCreate) -> User:
@@ -24,14 +21,6 @@ class UserService:
             date_of_birth=data.date_of_birth,
             role=data.role,
         )
-        try:
+        async with self.uow:
             await self.users.add(user)
-            await self.db.commit()
-        except IntegrityError as error:
-            await self.db.rollback()
-            if "users_email_key" in str(error.orig):
-                raise EmailAlreadyExists from error
-            if "users_phone_number_key" in str(error.orig):
-                raise PhoneNumberAlreadyExists from error
-            raise
         return user
